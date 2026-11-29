@@ -45,6 +45,8 @@ export function reportModel(u) {
     ['Train No', train, false],
     ['Loco No', [text(u.locoNo) || text(o.loco), o.multi && `+ ${text(o.multi)}`].filter(Boolean).join(' '), false],
     ['Load', text(u.load), false],
+    ['Ex', text(u.ex), false],
+    ['Loading point', text(u.loadingPoint), false],
     ['Location', text(u.location) || text(o.section), false],
     ...text(u.wagonNo).split('\n').map((w) => w.trim()).filter(Boolean).map((w, i, all) => [all.length > 1 ? `Defective wagon ${i + 1}` : 'Defective wagon', w, true]),
     ['BPC No', text(u.bpcNo), true],

@@ -24,7 +24,7 @@ test('clock times and gaps, past midnight too', () => {
   assert.equal(gap('12:00', '14:30'), 150);
   assert.equal(gap('23:30', '01:15'), 105);
   assert.equal(gap('', '01:15'), null);
-  assert.equal(longMins(150), '150 MINS (02:30 HRS)');
+  assert.equal(longMins(150), '150 MINS');
   assert.equal(longMins(55), '55 MINS');
 });
 
@@ -135,7 +135,7 @@ test('the table of a block report has the title, the block lines and a row for e
   const s = blockSheet(b);
   const text = s.rows.map((r) => r.filter(Boolean).map((c) => c.v).join(' | '));
   assert.equal(text[1], 'BCM BLOCK PERMITTED IN UP DIRECTION B/W CT-SUH STATION');
-  assert.match(text[2], /BLOCK PERMITTED \| 12:00 TO 14:30 HRS {3}\(DURATION 150 MINS \(02:30 HRS\)\)/);
+  assert.match(text[2], /BLOCK PERMITTED \| 12:00 TO 14:30 HRS {3}\(DURATION 150 MINS\)/);
   assert.ok(text.includes('BLOCK BURST | 55 MINS'));
   assert.ok(text.some((t) => t === '1 | KSNK | CT | 11:30 HRS | 15:57 HRS | 267 MINS'));
   assert.ok(text.some((t) => t === '2 | PSNH | CT | 12:34 HRS | STILL NOT DEPARTED | 276 MINS (UP TO 17:10 HRS)'));

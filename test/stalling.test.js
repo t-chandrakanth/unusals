@@ -26,9 +26,9 @@ const drta = () => ({
 });
 
 test('durations are written in hours and minutes', () => {
-  assert.equal(fmtDuration(111), '1 hr 51 min');
-  assert.equal(fmtDuration(100), '1 hr 40 min');
-  assert.equal(fmtDuration(120), '2 hr');
+  assert.equal(fmtDuration(111), '111 min');
+  assert.equal(fmtDuration(100), '100 min');
+  assert.equal(fmtDuration(120), '120 min');
   assert.equal(fmtDuration(45), '45 min');
   assert.equal(fmtDuration(0), '0 min');
   assert.equal(fmtDuration(null), '');
@@ -43,8 +43,8 @@ test('detention and the relief loco\'s wait, as in the example report', () => {
   const d = detention(drta());
   assert.equal(d.total, 111);
   assert.equal(d.wait, 100);
-  assert.equal(detentionText(drta()), 'Detention: 1 hr 51 min from 19:06 to 20:57 hrs. Relief loco arrived after 1 hr 40 min at 20:46 hrs.');
-  assert.equal(detShort(drta()), '1 HR 51 MIN');
+  assert.equal(detentionText(drta()), 'Detention: 111 min from 19:06 to 20:57 hrs. Relief loco arrived after 100 min at 20:46 hrs.');
+  assert.equal(detShort(drta()), '111 MIN');
 });
 
 test('detention across midnight, and nothing when a time is missing', () => {
@@ -91,11 +91,11 @@ test('remarks: written ones are kept, otherwise made from the events', () => {
 test('the detention runs between the From and To written for it, else from the incident to the spot departure', () => {
   const s = { ...drta(), detFrom: '19:00', detTo: '21:30' };
   assert.equal(detention(s).total, 150);
-  assert.match(detentionText(s), /^Detention: 2 hr 30 min from 19:00 to 21:30 hrs\./);
-  assert.equal(detShort(s), '2 HR 30 MIN');
+  assert.match(detentionText(s), /^Detention: 150 min from 19:00 to 21:30 hrs\./);
+  assert.equal(detShort(s), '150 MIN');
   assert.equal(detention({ ...drta(), detFrom: '19:00' }).total, 117);
   assert.match(detentionText(drta()), /from 19:06 to 20:57 hrs/);
-  assert.equal(detentionText({ ...blankStalling('x'), detFrom: '10:00', detTo: '11:15' }), 'Detention: 1 hr 15 min from 10:00 to 11:15 hrs.');
+  assert.equal(detentionText({ ...blankStalling('x'), detFrom: '10:00', detTo: '11:15' }), 'Detention: 75 min from 10:00 to 11:15 hrs.');
 });
 
 test('the WhatsApp message carries the table, the events, the detention and the repercussions', () => {
@@ -103,7 +103,7 @@ test('the WhatsApp message carries the table, the events, the detention and the 
   assert.match(m, /^\*DRTA-STALLING@KMT – MLMG\*/);
   assert.match(m, /Stalled at: KM 478\/01/);
   assert.match(m, /20:46-Relief loco arrived/);
-  assert.match(m, /\*Detention: 1 hr 51 min/);
+  assert.match(m, /\*Detention: 111 min/);
   assert.match(m, /3\. VSPG – CKN ARR 19:41/);
 });
 

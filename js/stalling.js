@@ -69,12 +69,10 @@ export function keyTimes(s) {
   };
 }
 
-/** 111 -> "1 hr 51 min", 100 -> "1 hr 40 min", 120 -> "2 hr", 45 -> "45 min" */
+/** Minutes only: 111 -> "111 min", 45 -> "45 min" */
 export function fmtDuration(mins) {
   if (mins === null || mins === undefined) return '';
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return [h ? `${h} hr` : '', m || !h ? `${m} min` : ''].filter(Boolean).join(' ');
+  return `${mins} min`;
 }
 
 /** The detention the train suffered and how long the relief loco took, from the key times. */

@@ -10,8 +10,8 @@ test('detention is read in the ways it is written', () => {
   assert.equal(detMinutes('AT GNN 03:20 HRS'), 200);
   assert.equal(detMinutes(''), 0);
   assert.equal(detMinutes('TICD REGULATED FOR WEIGHMENT'), 0);
-  assert.equal(fmtMinutes(399), '6 h 39 m');
-  assert.equal(fmtMinutes(45), '45 m');
+  assert.equal(fmtMinutes(399), '399 MIN');
+  assert.equal(fmtMinutes(45), '45 MIN');
 });
 
 test('loco numbers are picked out of a loco no', () => {

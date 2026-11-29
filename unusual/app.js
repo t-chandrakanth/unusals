@@ -42,12 +42,12 @@ const TYPES = {
 };
 const FORM = {
   loco: ['day', 'title', 'location', 'trainNo', 'locoNo', 'load', 'det', 'reason', 'plan', 'rep'],
-  cw: ['day', 'title', 'location', 'trainNo', 'locoNo', 'load', 'wagonNo', 'bpcNo', 'det', 'reason', 'plan', 'rep'],
+  cw: ['day', 'title', 'location', 'trainNo', 'locoNo', 'load', 'ex', 'loadingPoint', 'wagonNo', 'bpcNo', 'det', 'reason', 'plan', 'rep'],
   other: ['day', 'title', 'location', 'trainNo', 'locoNo', 'load', 'wagonNo', 'bpcNo', 'det', 'reason', 'plan', 'rep'],
 };
 const LABEL = {
   day: 'Date', time: 'Time', title: 'Train details (heading)', location: 'Location', trainNo: 'Train no',
-  locoNo: 'Loco no', load: 'Load', wagonNo: 'Wagon no', bpcNo: 'BPC no', detFrom: 'DET from', detTo: 'DET to', det: 'DET (detention)', reason: 'Sequence of events', plan: 'Plan of action', rep: 'Goods repercussions',
+  locoNo: 'Loco no', load: 'Load', ex: 'Ex', loadingPoint: 'Loading point', wagonNo: 'Wagon no', bpcNo: 'BPC no', detFrom: 'DET from', detTo: 'DET to', det: 'DET (detention)', reason: 'Sequence of events', plan: 'Plan of action', rep: 'Goods repercussions',
 };
 const HINT = {
   title: 'brake binding', location: 'TNGM-YP/GNN', trainNo: 'ICDT C/S', locoNo: '42821', load: '40/40/3910',
@@ -386,7 +386,7 @@ function openForm(type, existing) {
 
     // The window is laid out like the stalling report's: a heading, then a section for each part of the report.
     const sec = (title) => h('h3', { class: 'rep-title' }, title);
-    const detailKeys = ['title', 'location', 'trainNo', 'locoNo', 'load', 'wagonNo', 'bpcNo']
+    const detailKeys = ['title', 'location', 'trainNo', 'locoNo', 'load', 'ex', 'loadingPoint', 'wagonNo', 'bpcNo']
       .filter((k) => FORM[kind].includes(k) || String(draft[k] || '').trim());
     dlg.replaceChildren(h('div', { class: 'editor' },
       h('div', { class: `dlg-head ${kind}` }, existing ? `Edit ${TYPES[kind].name.toLowerCase()} report, ${L.fmtDay(existing.day)}` : `New report: ${TYPES[kind].name}`),
@@ -464,7 +464,7 @@ function card(u, showTag) {
         showTag && h('span', { class: 'tag' }, TYPES[kind].name),
         h('strong', null, u.title || '(no heading)'),
         h('div', { class: 'chips' },
-          chip('LOCATION', u.location), chip('TRAIN', u.trainNo), chip('LOCO', u.locoNo), chip('LOAD', u.load),
+          chip('LOCATION', u.location), chip('TRAIN', u.trainNo), chip('LOCO', u.locoNo), chip('LOAD', u.load), chip('EX', u.ex), chip('LOADING POINT', u.loadingPoint),
           chip('WAGON', u.wagonNo, true), chip('BPC', u.bpcNo, true))),
       u.det && h('span', { class: 'det' }, h('small', null, 'DET'), u.det)),
     u.reason && h('p', { class: 'ucard-reason' }, u.reason),
@@ -809,7 +809,7 @@ function dayShell(view, items, content) {
 // row each, with Edit and Delete.
 
 const KIND_NAME = { loco: 'Loco', cw: 'C&W', other: 'Other' };
-const REPORT_BOXES = ['title', 'location', 'trainNo', 'locoNo', 'load', 'wagonNo', 'bpcNo', 'det', 'detFrom', 'detTo', 'reason'];
+const REPORT_BOXES = ['title', 'location', 'trainNo', 'locoNo', 'load', 'ex', 'loadingPoint', 'wagonNo', 'bpcNo', 'det', 'detFrom', 'detTo', 'reason'];
 const isBlankDraft = (d) => !REPORT_BOXES.some((k) => String(d[k] || '').trim());
 const boxesOf = (kind) => FORM[kind].filter((k) => k !== 'day');
 
@@ -871,7 +871,7 @@ function newReportCard(view) {
       }
     });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doSave(); } });
-    return h('label', { class: `ncell ${key === 'reason' || key === 'rep' || key === 'plan' ? 's4' : WIDE.has(key) ? 's2' : ''}` }, h('span', null, LABEL[key]), el);
+    return h('label', { class: `ncell ${key === 'reason' || key === 'rep' || key === 'plan' ? 's4' : WIDE.has(key) ? 's2' : ''} ${key === 'loadingPoint' ? 's2' : ''} ${key === 'load' && kind === 'cw' ? 'rowstart' : ''}` }, h('span', null, LABEL[key]), el);
   };
 
   const doSave = () => {

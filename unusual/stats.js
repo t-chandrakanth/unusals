@@ -23,7 +23,7 @@ export function detMinutes(det) {
 }
 
 export function fmtMinutes(min) {
-  return min >= 60 ? `${Math.floor(min / 60)} h ${pad(min % 60)} m` : `${min} m`;
+  return `${min} MIN`;
 }
 
 /** The loco numbers named in a loco no ("27592+27767/KZJ/DUE-11/11" gives 27592 and 27767). */

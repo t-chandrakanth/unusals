@@ -139,9 +139,9 @@ test('the time of the incident is no longer shown or shared; reports on a day st
 });
 
 test('detention is worked out from From and To, past midnight too', () => {
-  assert.equal(L.detentionBetween('02:40', '05:14'), '02:34 HRS');
-  assert.equal(L.detentionBetween('23:30', '01:15'), '01:45 HRS');
-  assert.equal(L.detentionBetween('08:00', '08:00'), '00:00 HRS');
+  assert.equal(L.detentionBetween('02:40', '05:14'), '154 MIN');
+  assert.equal(L.detentionBetween('23:30', '01:15'), '105 MIN');
+  assert.equal(L.detentionBetween('08:00', '08:00'), '0 MIN');
   assert.equal(L.detentionBetween('08:00', ''), '');
   assert.equal(L.detentionBetween('', ''), '');
 });

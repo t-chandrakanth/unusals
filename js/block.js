@@ -28,10 +28,10 @@ export function burstMinutes(to, cleared) {
   return d > 720 ? 0 : d; // cleared earlier than permitted is no burst, not 23 hours
 }
 
-/** 150 -> "150 MINS (02:30 HRS)" */
+/** Minutes only: 150 -> "150 MINS" */
 export function longMins(n) {
   if (n === null || n === undefined) return '';
-  return n >= 60 ? `${n} MINS (${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')} HRS)` : `${n} MINS`;
+  return `${n} MINS`;
 }
 
 export const blankRow = () => ({ tr: '', at: '', from: '', to: '' });

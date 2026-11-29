@@ -22,7 +22,7 @@ function words(json) {
 /** Everything a report says, in one lower-case string. */
 export function reportHaystack(u) {
   return [
-    dmy(u.day), u.day, u.title, u.location, u.trainNo, u.locoNo, u.load, u.reason, u.det, u.rep, u.incident, u.wagonNo, u.bpcNo,
+    dmy(u.day), u.day, u.title, u.location, u.trainNo, u.locoNo, u.load, u.ex, u.loadingPoint, u.reason, u.det, u.rep, u.incident, u.wagonNo, u.bpcNo,
     words(u.official), words(u.stalling), words(u.block),
   ].map(text).join(' \n ').toLowerCase();
 }

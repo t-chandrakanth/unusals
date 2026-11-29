@@ -9,7 +9,7 @@ export const FIELDS = [
   'hoTrain', 'hoPoint', 'hoTime', 'foisDate', 'working', 'remarks', 'sameSerial',
 ];
 
-export const UNUSUAL_FIELDS = ['day', 'time', 'title', 'location', 'trainNo', 'locoNo', 'load', 'reason', 'det', 'detFrom', 'detTo', 'rep', 'incident', 'official', 'type', 'wagonNo', 'bpcNo', 'plan', 'app', 'block', 'stalling', 'photos', 'repAsOn'];
+export const UNUSUAL_FIELDS = ['day', 'time', 'title', 'location', 'trainNo', 'locoNo', 'load', 'ex', 'loadingPoint', 'reason', 'det', 'detFrom', 'detTo', 'rep', 'incident', 'official', 'type', 'wagonNo', 'bpcNo', 'plan', 'app', 'block', 'stalling', 'photos', 'repAsOn'];
 
 export const DIVISIONS ={ OTHER: 'Other division', SC: 'SC division' };
 
@@ -131,11 +131,11 @@ export function isUpdated(loco, since) {
 }
 
 export function blankUnusual(day) {
-  return { id: uid(), day, time: '', title: '', location: '', trainNo: '', locoNo: '', load: '', reason: '', plan: '', det: '', detFrom: '', detTo: '', rep: '', incident: '', official: '', type: '', wagonNo: '', bpcNo: '', app: '', block: '', photos: '', repAsOn: '' };
+  return { id: uid(), day, time: '', title: '', location: '', trainNo: '', locoNo: '', load: '', ex: '', loadingPoint: '', reason: '', plan: '', det: '', detFrom: '', detTo: '', rep: '', incident: '', official: '', type: '', wagonNo: '', bpcNo: '', app: '', block: '', photos: '', repAsOn: '' };
 }
 
 /**
- * Detention between two clock times (HH:MM), written the way DET is: "06:39 HRS".
+ * Detention between two clock times (HH:MM), in minutes only: "399 MIN".
  * A To that is earlier than From means it ran past midnight. '' if either is missing.
  */
 export function detentionBetween(from, to) {
@@ -148,7 +148,7 @@ export function detentionBetween(from, to) {
   if (a === null || b === null) return '';
   let d = b - a;
   if (d < 0) d += 24 * 60;
-  return `${pad(Math.floor(d / 60))}:${pad(d % 60)} HRS`;
+  return `${d} MIN`;
 }
 
 /** Only the written fields of an unusual report, trimmed. */
@@ -219,7 +219,7 @@ export function cwMessage(u) {
   const out = [];
   const head = messageHeading(u);
   if (head) out.push(head, '');
-  const rows = [['Location', u.location], ['Train no', u.trainNo], ['Loco no', u.locoNo], ['Load', u.load]].filter(([, v]) => t(v));
+  const rows = [['Location', u.location], ['Train no', u.trainNo], ['Loco no', u.locoNo], ['Load', u.load], ['Ex', u.ex], ['Loading point', u.loadingPoint]].filter(([, v]) => t(v));
   if (rows.length) out.push(...rows.map(([k, v]) => `${k} : ${t(v)}`), '');
   const wagons = t(u.wagonNo).split('\n').map((w) => w.trim()).filter(Boolean);
   const wagon = [...wagons.map((w) => ['Wagon no', w]), ['BPC no', u.bpcNo]].filter(([, v]) => t(v));

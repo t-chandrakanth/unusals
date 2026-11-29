@@ -8,7 +8,7 @@ import { sentenceStart } from './uppercase.js';
 import { letterCaseLine, letterCaseLines } from './lettercase.js';
 
 const LETTER_FIELDS = ['title', 'reason', 'plan'];
-const START_FIELDS = ['location', 'trainNo', 'locoNo', 'load', 'det', 'rep', 'incident', 'wagonNo', 'bpcNo'];
+const START_FIELDS = ['location', 'trainNo', 'locoNo', 'load', 'ex', 'loadingPoint', 'det', 'rep', 'incident', 'wagonNo', 'bpcNo'];
 // the boxes of a stalling report that hold writing and not codes
 const STALLING_WORDS = new Set(['cause', 'weather', 'caution', 'signals', 'speed', 'gradient', 'remarks', 'text', 'loadHead', 'loadNote', 'profileHead', 'profileNote']);
 

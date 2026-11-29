@@ -127,6 +127,8 @@ export function unusualSheet(list, name = 'Unusuals') {
       ['TRAIN NO', u.trainNo, 'label', 'cell'],
       ['LOCO NO', u.locoNo, 'label', 'cell'],
       u.load && ['LOAD', u.load, 'label', 'cell'],
+      u.ex && ['EX', u.ex, 'label', 'cell'],
+      u.loadingPoint && ['LOADING POINT', u.loadingPoint, 'label', 'cell'],
       ['REASON', letterCaseLines(u.reason), 'label', 'text'],
       u.wagonNo && ['WAGON NO', u.wagonNo, 'redLabel', 'redText'],
       u.bpcNo && ['BPC NO', u.bpcNo, 'redLabel', 'redText'],
