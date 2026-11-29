@@ -20,14 +20,14 @@ test('an Excel file made by this app reads back as the same 12 reports', async (
   blocks.forEach((b, i) => {
     const u = sorted[i];
     assert.equal(b.day, u.day);
-    assert.equal(b.title, u.title);
+    assert.equal(b.title.toLowerCase(), u.title.toLowerCase()); // the Excel file has the words in letter case
     assert.equal(b.location, u.location);
     assert.equal(b.trainNo, u.trainNo);
     assert.equal(b.locoNo, u.locoNo);
     assert.equal(b.load, u.load);
     assert.equal(b.det, u.det);
     assert.equal(b.rep, u.rep);
-    assert.equal(b.reason.replace(/\s+/g, ' '), u.reason.replace(/\s+/g, ' '));
+    assert.equal(b.reason.replace(/\s+/g, ' ').toLowerCase(), u.reason.replace(/\s+/g, ' ').toLowerCase());
   });
 });
 

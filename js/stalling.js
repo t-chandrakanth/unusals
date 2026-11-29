@@ -6,6 +6,7 @@ import { planLines } from './logic.js';
 // Pure functions, no DOM.
 
 import { toMin, gap } from './block.js';
+import { letterCase, letterCaseLine, startCapital } from './lettercase.js';
 
 export function blankStalling(day = '') {
   return {
@@ -35,16 +36,16 @@ const text = (v) => String(v == null ? '' : v).trim();
 
 /** The events that were written, in the order they were written. */
 export const writtenEvents = (s) => s.events.map((e) => ({ t: text(e.t), text: text(e.text) })).filter((e) => e.t || e.text);
-export const writtenRepercussions = (s) => s.repercussions.map(text).filter(Boolean);
+export const writtenRepercussions = (s) => s.repercussions.map(text).filter(Boolean).map(letterCaseLine);
 /** The plan lines as written, time first: "12:10 Relief loco ordered" or just the text. */
-export const writtenPlan = (s) => (s.plan || []).map((e) => [text(e.t), text(e.text)].filter(Boolean).join(' ')).filter(Boolean);
+export const writtenPlan = (s) => (s.plan || []).map((e) => [text(e.t), letterCase(text(e.text))].filter(Boolean).join(' ')).filter(Boolean);
 
 /**
  * The events as the report shows them: when the time of the incident is given and no
  * event is the stalling itself, "Loco stalled at km ..." is the first row by itself.
  */
 export function eventsOf(s) {
-  const ev = writtenEvents(s);
+  const ev = writtenEvents(s).map((e) => ({ ...e, text: letterCase(e.text) }));
   const t = text(s.stallAt);
   if (t && !ev.some((e) => /stall/i.test(e.text))) {
     const km = text(s.km);
@@ -109,7 +110,7 @@ export function reportTitle(s) {
 /** "Cause: DRIZZLING WEATHER · Section KMT–MLMG · Stalled at km 478/01" */
 export function reportSubtitle(s) {
   return [
-    text(s.cause) && `Cause: ${text(s.cause)}`,
+    text(s.cause) && `Cause: ${letterCase(text(s.cause))}`,
     text(s.section) && `Section ${text(s.section)}`,
     text(s.km) && `Stalled at km ${text(s.km)}`,
   ].filter(Boolean).join(' · ');
@@ -125,11 +126,11 @@ export function detailRows(s) {
     ['Section', text(s.section), false],
     ['Stalled at', km ? `KM ${km}` : '', true],
     ['Gradient', text(s.gradient), true],
-    ['Loco speed at stalling point', text(s.speed), false],
-    ['Signal aspects', text(s.signals), false],
-    ['Weather', text(s.weather), false],
-    ['Caution order', text(s.caution), false],
-    ['Cause of stalling', text(s.cause), true],
+    ['Loco speed at stalling point', letterCase(text(s.speed)), false],
+    ['Signal aspects', letterCase(text(s.signals)), false],
+    ['Weather', letterCase(text(s.weather)), false],
+    ['Caution order', letterCase(text(s.caution)), false],
+    ['Cause of stalling', letterCase(text(s.cause)), true],
   ].filter(([, v]) => v);
 }
 
@@ -157,9 +158,9 @@ export const isStallEvent = (e) => /stall/i.test(e.text);
  */
 export function remarksText(s) {
   if (text(s.remarks)) return text(s.remarks);
-  // The whole incident as one official paragraph, in capitals, each happening with its time:
-  // "KPCC MLYG ARR AT 09:45 HRS, CREW ON DUTY @MLYG AT 09:45 HRS, READY AT 10:20 HRS ...", then the steps of the
-  // plan of action in the same way (without a label). The detention is shown in a block below it.
+  // The whole incident as one paragraph, each happening with its time:
+  // "KPCC MLYG ARR at 09:45 HRS, crew on duty @ MLYG at 09:45 HRS, ready @ MLYG at 10:20 HRS ...", then the steps of
+  // the plan of action in the same way (without a label). The detention is shown in a block below it.
   const who = [text(s.trainNo), text(s.station)].filter(Boolean).join(' ');
   const hrs = (t) => (/hrs?\b/i.test(t) ? t : `${t} HRS`);
   const at = (what, t) => {
@@ -168,20 +169,20 @@ export function remarksText(s) {
     if (!when) return w;
     if (w.includes(when.split(/[\u2013-]/)[0].trim()) && /\d\d[:.]\d\d/.test(w)) return w; // the words already carry the time
     const range = /^(\d{1,2}[:.]\d{2})\s*[\u2013-]\s*(\d{1,2}[:.]\d{2})$/.exec(when);
-    if (range) return `${w} FROM ${range[1]} TO ${hrs(range[2])}`;
-    return `${w} AT ${hrs(when)}`;
+    if (range) return `${w} from ${range[1]} to ${hrs(range[2])}`;
+    return `${w} at ${hrs(when)}`;
   };
   const incident = [
     text(s.arr) && at(`${who} ARR`, s.arr),
     text(s.dep) && at(`${who} DEP`, s.dep),
     ...eventsOf(s).map((e) => at(e.text || '', e.t)),
   ].filter(Boolean);
-  const plan = (s.plan || []).map((e) => at(e.text || '', e.t)).filter(Boolean);
+  const plan = (s.plan || []).map((e) => at(letterCase(text(e.text)), e.t)).filter(Boolean);
   const sentences = [
     incident.length && `${incident.join(', ')}.`,
     plan.length && `${plan.join(', ')}.`,
   ].filter(Boolean);
-  return sentences.join(' ').toUpperCase();
+  return startCapital(sentences.join(' '));
 }
 
 /** The message for WhatsApp: the report in a few lines. */

@@ -7,6 +7,7 @@
 
 import { numbered, reportTitles, historyTitle, fmtDay, unusualsInOrder, workStatus } from './logic.js';
 import { computeBlock, longMins } from './block.js';
+import { letterCaseLine, letterCaseLines } from './lettercase.js';
 
 export const STYLES = {
   // Navy title for other divisions, teal for SC division; light bands on
@@ -121,12 +122,12 @@ export function unusualSheet(list, name = 'Unusuals') {
   unusualsInOrder(list).forEach((u, i) => {
     if (i) rows.push(spanRow(c('', 'gap', { colSpan: 3 }), 3));
     const fields = [
-      ['TRAIN DETAILS', u.title, 'band', 'band'],
+      ['TRAIN DETAILS', letterCaseLine(u.title), 'band', 'band'],
       ['LOCATION', u.location, 'label', 'cell'],
       ['TRAIN NO', u.trainNo, 'label', 'cell'],
       ['LOCO NO', u.locoNo, 'label', 'cell'],
       u.load && ['LOAD', u.load, 'label', 'cell'],
-      ['REASON', u.reason, 'label', 'text'],
+      ['REASON', letterCaseLines(u.reason), 'label', 'text'],
       u.wagonNo && ['WAGON NO', u.wagonNo, 'redLabel', 'redText'],
       u.bpcNo && ['BPC NO', u.bpcNo, 'redLabel', 'redText'],
       ['DET', u.det, 'band', 'band'],

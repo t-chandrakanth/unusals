@@ -170,7 +170,7 @@ function paint(ctx, s, imgs, draw) {
   const det = detentionLines(s);
   if (det.length) {
     font(24, true);
-    const dl = det.flatMap((l) => wrap(ctx, l.toUpperCase(), W - 2 * M - 2 * PAD - 24));
+    const dl = det.flatMap((l) => wrap(ctx, l, W - 2 * M - 2 * PAD - 24));
     const dh = dl.length * 34 + 2 * PAD + 6;
     rect(M, y, W - 2 * M, dh, '#fff6d6', '#d9a400');
     rect(M, y, 8, dh, '#d9a400');

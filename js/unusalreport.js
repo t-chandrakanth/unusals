@@ -4,6 +4,7 @@
 
 import { parseEvents } from './events.js';
 import { parseRep, detOf, stillOn } from './repercussions.js';
+import { letterCase } from './lettercase.js';
 
 const text = (v) => String(v == null ? '' : v).trim();
 const dmy = (day) => String(day || '').split('-').reverse().join('-');
@@ -47,7 +48,7 @@ export function reportModel(u) {
     ['Location', text(u.location) || text(o.section), false],
     ...text(u.wagonNo).split('\n').map((w) => w.trim()).filter(Boolean).map((w, i, all) => [all.length > 1 ? `Defective wagon ${i + 1}` : 'Defective wagon', w, true]),
     ['BPC No', text(u.bpcNo), true],
-    ['Cause', text(o.cause), true],
+    ['Cause', letterCase(text(o.cause)), true],
     ['Incident type', text(o.type), false],
     ['Loco pilot', text(o.lp), false],
     ['Assistant', text(o.alp), false],
@@ -79,7 +80,8 @@ export function reportModel(u) {
   return {
     title, subtitle, when: [dmy(u.day), text(u.time) && `${text(u.time)} HRS`].filter(Boolean).join('  ·  '),
     photos: photosOf(u), asOn: repercussions.some((r) => r.still) ? asOn : '',
-    details, events: events.map((e) => ({ ...e, hl: /stall|stopp|derail|burst|fail/i.test(e.text) })), plan, remarks, repercussions,
+    details, events: events.map((e) => ({ ...e, text: letterCase(e.text), hl: /stall|stopp|derail|burst|fail/i.test(e.text) })),
+    plan: plan.map((p) => ({ ...p, text: letterCase(p.text) })), remarks: letterCase(remarks), repercussions,
   };
 }
 

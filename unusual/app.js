@@ -14,6 +14,7 @@ import { buildPdf, buildPdfPages } from '../js/pdf.js';
 import { drawReport } from '../js/unusalcanvas.js';
 import { searchReports } from '../js/search.js';
 import { capitaliseUnusual } from '../js/capitalise.js';
+import { learnCodes } from '../js/lettercase.js';
 import { photosOf, reportFile } from '../js/unusalreport.js';
 import { eventsEditor } from '../js/events.js';
 import { repEditor } from '../js/repercussions.js';
@@ -1371,7 +1372,16 @@ function showSearch() {
     ...(shown.length ? [].concat(groupedCards(shown, searchCard)) : []));
 }
 
+/** The codes the reports use (trains, locos, places, wagons) stay in capitals when the writing is put in letter case. */
+function refreshCodes() {
+  learnCodes([
+    ...state.unusuals.flatMap((u) => [u.trainNo, u.locoNo, u.location, u.wagonNo, u.bpcNo, u.load]),
+    ...state.locos.flatMap((l) => [l.trainNo, l.location, l.locoNo, l.working]),
+  ]);
+}
+
 function render() {
+  refreshCodes();
   const count = (t) => rows().filter((u) => kindOf(u) === t).length;
   const tabs = [['loco', 'Loco failures', count('loco')], ['stalling', 'Stalling', stallings().length], ['cw', 'C&W failures', count('cw')], ['all', 'All', rows().length + stallings().length], ['block', 'Block detention', blocks().length]];
   const dots = { stalling: 'var(--k-stall)', loco: 'var(--k-fail)', cw: 'var(--k-other)', other: 'var(--k-dpwcs)', all: 'var(--navy)', overview: 'var(--navy)', block: '#6f8bff' };

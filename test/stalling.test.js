@@ -73,17 +73,19 @@ test('blank rows are dropped; the stalling event is the highlighted one', () => 
 test('remarks: written ones are kept, otherwise made from the events', () => {
   assert.equal(remarksText({ ...drta(), remarks: 'as written' }), 'as written');
   const r = remarksText(drta());
-  // one official paragraph in capitals, every happening with its time
-  assert.match(r, /^DRTA KMT MAIN LINE ARR AT 16:47 HRS, DRTA KMT MAIN LINE DEP AT 18:45 HRS, LOCO STALLED AT KM 478\/01 AT 19:06 HRS, /);
-  assert.match(r, /BACKED UP TO KM 479\/01, BUT DID NOT START FROM 19:06 TO 19:27 HRS/);
-  assert.match(r, /RELIEF LOCO ASKED; RELIEF LOCO 60484 PLANNED FROM KMT BY CANCELLING MLSW \(KMT ARR 19:33\), RELIEF LOCO ARRIVED AT 20:46 HRS/);
-  assert.match(r, /SPOT DEPARTURE AT 20:57 HRS/);
-  assert.equal(r, r.toUpperCase());
+  // one paragraph in letter case, every happening with its time
+  assert.match(r, /^DRTA KMT main line ARR at 16:47 HRS, DRTA KMT main line DEP at 18:45 HRS, Loco stalled at km 478\/01 at 19:06 HRS, /);
+  assert.match(r, /Backed up to km 479\/01, but did not start from 19:06 to 19:27 HRS/);
+  assert.match(r, /Relief loco asked; relief loco 60484 planned from KMT by cancelling MLSW \(KMT arr 19:33\), Relief loco arrived at 20:46 HRS/);
+  assert.match(r, /Spot departure at 20:57 HRS/);
+  // written in capitals, it comes out in letter case, the codes staying in capitals
+  assert.equal(remarksText({ ...blankStalling('x'), trainNo: 'KPCC', station: 'MLYG', events: [{ t: '10:20', text: 'READY AT MLYG' }, { t: '', text: 'LP INFORMED TMR' }] }),
+    'Ready at MLYG at 10:20 HRS, LP informed TMR.');
   // the steps of the plan of action follow, with no label of their own
   const withPlan = remarksText({ ...drta(), plan: [{ t: '12:30', text: 'Relief loco to attach from rear' }, { t: '', text: 'EOT to be fitted' }] });
-  assert.doesNotMatch(withPlan, /PLAN OF ACTION/);
-  assert.match(withPlan, / RELIEF LOCO TO ATTACH FROM REAR AT 12:30 HRS, EOT TO BE FITTED\./);
-  assert.match(remarksText({ ...blankStalling('x'), trainNo: 'KPCC', station: 'MLYG', arr: '09:45', events: [{ t: '09:45', text: 'Crew on duty@MLYG' }] }), /^KPCC MLYG ARR AT 09:45 HRS, CREW ON DUTY @ MLYG AT 09:45 HRS\.$/);
+  assert.doesNotMatch(withPlan, /plan of action/i);
+  assert.match(withPlan, / Relief loco to attach from rear at 12:30 HRS, EOT to be fitted\./);
+  assert.match(remarksText({ ...blankStalling('x'), trainNo: 'KPCC', station: 'MLYG', arr: '09:45', events: [{ t: '09:45', text: 'Crew on duty@MLYG' }] }), /^KPCC MLYG ARR at 09:45 HRS, Crew on duty @ MLYG at 09:45 HRS\.$/);
 });
 
 test('the detention runs between the From and To written for it, else from the incident to the spot departure', () => {
@@ -151,7 +153,7 @@ test('weather and the caution order are rows of the details table when written, 
   assert.deepEqual(labels(s).slice(-2), ['Signal aspects', 'Weather']);
   assert.ok(!labels(s).includes('Caution order'));
   const rows = detailRows({ ...s, caution: 'CO 30 KMPH AT KM 478' });
-  assert.deepEqual(rows.slice(-2).map((r) => [r[0], r[1]]), [['Weather', 'Drizzling'], ['Caution order', 'CO 30 KMPH AT KM 478']]);
+  assert.deepEqual(rows.slice(-2).map((r) => [r[0], r[1]]), [['Weather', 'Drizzling'], ['Caution order', 'CO 30 KMPH at KM 478']]);
 });
 
 test('the first rows of the chronology have the time first: 13:39 and GDQ DEP', () => {

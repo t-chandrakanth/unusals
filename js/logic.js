@@ -2,6 +2,7 @@
 
 import { parseEvents } from './events.js';
 import { repLines } from './repercussions.js';
+import { letterCase, letterCaseLine } from './lettercase.js';
 
 export const FIELDS = [
   'locoNo', 'dueDate', 'trainNo', 'location', 'division',
@@ -224,17 +225,21 @@ export function cwMessage(u) {
   const wagon = [...wagons.map((w) => ['Wagon no', w]), ['BPC no', u.bpcNo]].filter(([, v]) => t(v));
   if (wagon.length) out.push(...wagon.map(([k, v]) => `${k} : ${t(v)}`), '');
   // time first on every line: "08:30-KZJ YTPY ARR"
-  const events = parseEvents(u.reason).map((e) => (e.t && e.text ? `${e.t}-${e.text}` : e.text || e.t));
+  const events = parseEvents(u.reason).map((e) => (e.t && e.text ? `${e.t}-${letterCase(e.text)}` : letterCase(e.text) || e.t));
   if (events.length) out.push('', '*Sequence of Events:*', ...events, '');
   // plan lines keep a leading time if one was written, otherwise they are numbered
   const plan = repLines(u.plan);
-  if (plan.length) out.push('*Plan of action:*', ...planLines(plan), '');
+  if (plan.length) out.push('*Plan of action:*', ...planLines(plan).map(letterCaseLine), '');
   if (t(u.det)) out.push(`*Detention :* ${t(u.det)}`, '');
   let official = {};
   try { official = JSON.parse(u.official) || {}; } catch { /* no official report */ }
   const rep = repLines(t(u.rep) || t(official.repercussions));
   if (rep.length) {
-    out.push('', '*Goods Repercussion (if any):*', ...rep.map((r, n) => `${n + 1}. ${n === 0 ? r.replace(/(DET\s*:?\s*\d+\s*MINS?)/i, '*$1*') : r}`));
+    out.push('', '*Goods Repercussion (if any):*', ...rep.map((r, n) => {
+      // the trains and stations are codes, so only the words "not departed" and "up to" go to small letters
+      const w = r.replace(/NOT DEPARTED/g, 'not departed').replace(/\(UP TO /g, '(up to ');
+      return `${n + 1}. ${n === 0 ? w.replace(/(DET\s*:?\s*\d+\s*MINS?)/i, '*$1*') : w}`;
+    }));
   }
   while (out.length && out[out.length - 1] === '') out.pop();
   return out.join('\n');
