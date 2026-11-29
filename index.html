@@ -22,6 +22,8 @@
   .brand { border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
   .brand:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
   .apps button[hidden] { display: none; }
+  /* SCR UNUSALS has its own head bar, with the logo, the text size and the help: this bar is shown for DPWCS LOCO only */
+  body.only-unusual .bar { display: none; }
   .brand img { width: 30px; height: 30px; border-radius: 8px; background: #fff; padding: 1px; }
   .brand small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; color: #c5d2e3; }
   .apps { flex: 1; display: flex; }
@@ -84,7 +86,7 @@
 <dialog id="help-dlg" aria-label="How to use">
   <div class="help">
     <h2>How to use</h2>
-    <p>The app opens on <b>SCR UNUSALS</b>. To open <b>DPWCS LOCO</b>, press the Indian Railways logo (SCR TI GOODS) in the bar; press <b>SCR UNUSALS</b> to come back. The text size buttons <b>A−</b> and <b>A+</b> make everything smaller or bigger.</p>
+    <p>The app opens on <b>SCR UNUSALS</b>. To open <b>DPWCS LOCO</b>, press the Indian Railways logo at the top left; press <b>SCR UNUSALS</b> in its bar to come back. The text size buttons <b>A−</b> and <b>A+</b> make everything smaller or bigger.</p>
     <h3>Writing a report</h3>
     <ul>
       <li>Open <b>SCR UNUSALS</b> and the tab you need (Loco failures, Stalling, C&amp;W failures, Block detention).</li>
@@ -131,6 +133,7 @@
     });
     // DPWCS LOCO has no tab of its own until it is opened from the logo
     document.getElementById('tab-dpwcs').hidden = app !== 'dpwcs';
+    document.body.classList.toggle('only-unusual', app === 'unusual');
     document.title = app === 'unusual' ? 'SCR UNUSALS' : 'DPWCS LOCO';
     if (remember && location.hash !== '#' + app) history.replaceState(null, '', app === 'dpwcs' ? '#dpwcs' : location.pathname + location.search);
   }
@@ -173,6 +176,16 @@
   var helpDlg = document.getElementById('help-dlg');
   document.getElementById('help').addEventListener('click', function () { helpDlg.showModal(); });
   document.getElementById('help-close').addEventListener('click', function () { helpDlg.close(); });
+
+  // SCR UNUSALS asks for these from its own head bar
+  window.addEventListener('message', function (e) {
+    if (e.source !== document.getElementById('f-unusual').contentWindow) return;
+    if (e.data === 'scr-open-dpwcs') show('dpwcs', true);
+    else if (e.data === 'scr-zoom-smaller') zoomStep(-1);
+    else if (e.data === 'scr-zoom-bigger') zoomStep(1);
+    else if (e.data === 'scr-help') helpDlg.showModal();
+    else if (e.data === 'scr-install') document.getElementById('install').click();
+  });
 
   // install: one icon for both parts
   var prompt = null;

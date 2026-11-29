@@ -1399,7 +1399,10 @@ function render() {
         h('button', { class: 'install-close', 'aria-label': 'Hide the install message', onclick: () => { try { localStorage.setItem(BANNER_KEY, '1'); } catch { /* private mode */ } render(); } }, '\u00d7')),
       // the Indian Railways logo on the left, the TI GOODS symbol on the right, the name between
       h('div', { class: 'top-wide' },
-        h('img', { class: 'edge edge-round', src: '../icons/logo.png', alt: 'Indian Railways' }),
+        EMBED
+          ? h('button', { class: 'edge-btn', type: 'button', title: 'Open DPWCS LOCO', 'aria-label': 'Open DPWCS LOCO', onclick: () => tell('scr-open-dpwcs') },
+            h('img', { class: 'edge edge-round', src: '../icons/logo.png', alt: '' }))
+          : h('img', { class: 'edge edge-round', src: '../icons/logo.png', alt: 'Indian Railways' }),
         h('div', { class: 'top-center' },
           h('h1', null, 'SCR UNUSALS'),
           h('span', { class: 'brand-sub' }, 'SOUTH CENTRAL RAILWAY'),
@@ -1410,7 +1413,13 @@ function render() {
             onclick: () => { if (sync) sync.syncNow(); },
           }, statusText())),
           !isInstalled() && h('button', { class: 'install', onclick: installApp }, 'Install app')),
-        h('img', { class: 'edge edge-badge', src: 'icons/tigoods.png', alt: 'TI GOODS' }))),
+        h('div', { class: 'head-right' },
+          EMBED && h('span', { class: 'head-tools' },
+            !isPhone() && h('button', { type: 'button', title: 'Smaller text', 'aria-label': 'Smaller text', onclick: () => tell('scr-zoom-smaller') }, 'A\u2212'),
+            !isPhone() && h('button', { type: 'button', title: 'Bigger text', 'aria-label': 'Bigger text', onclick: () => tell('scr-zoom-bigger') }, 'A+'),
+            h('button', { type: 'button', title: 'How to use', 'aria-label': 'How to use', onclick: () => tell('scr-help') }, '?'),
+            !isInstalled() && h('button', { type: 'button', class: 'wide', onclick: () => tell('scr-install') }, 'Install app')),
+          h('img', { class: 'edge edge-badge', src: 'icons/tigoods.png', alt: 'TI GOODS' })))),
     h('nav', { class: 'tabs' }, tabs.map(([id, text, n]) => h('button', {
       class: ui.view === id ? 'on' : '',
       onclick: () => { ui.view = id; ui.month = 'all'; ui.search = ''; ui.range = 'all'; ui.from = ''; ui.to = ''; render(); window.scrollTo(0, 0); },
@@ -1421,6 +1430,11 @@ function render() {
   showSearch();
   if (ui.focusNew) { ui.focusNew = false; const first = document.querySelector('tr.newrow textarea'); if (first) first.focus(); }
 }
+
+// Inside SCR TI GOODS the head bar carries what that app's own bar had: the way to DPWCS LOCO, the text size, the help.
+const EMBED = document.documentElement.classList.contains('embed') && window.parent !== window;
+const isPhone = () => Math.min(screen.width || 9999, innerWidth || 9999) < 600; // a frame that is still hidden reports no width: not a phone
+const tell = (what) => { try { window.parent.postMessage(what, '*'); } catch { /* alone */ } };
 
 function onSyncStatus(next) {
   const was = status;
