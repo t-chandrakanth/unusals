@@ -690,3 +690,11 @@ table.rtable th:nth-child(4), table.rtable th:nth-child(3) { white-space: nowrap
 
 /* what is written gets a capital at the start of each sentence as it is typed (js/uppercase.js); the rest is as typed */
 input::placeholder, textarea::placeholder { text-transform: none; }
+
+/* the writing of the app is in letter case (Each Word With A Capital), not in all capitals */
+.section-title, .list-head, .o-tile small, table.cells th, .ncell, .rephead, .ucard .tag, .card-box h2, .rep-title, .rep-head, .hd,
+.chip small, .udate span, .tabs button, .field > span, .ncell > span, .newhead h2, .dlg-head, .saved-title, th {
+  text-transform: capitalize !important;
+  letter-spacing: 0.2px !important;
+}
+.saved-title small { text-transform: none !important; }
