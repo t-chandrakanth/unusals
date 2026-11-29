@@ -912,9 +912,6 @@ function newReportCard(view) {
         onchange: (e) => { draft.day = e.target.value; if (draft.day) ui.span[view] = { from: draft.day, to: draft.day }; render(); },
       }))),
     grid,
-    titles.length > 0 && h('div', { class: 'quick' }, h('span', null, 'Quick heading:'), titles.map((t) => h('button', {
-      type: 'button', class: 'qchip', onclick: () => { draft.title = t; const el = card.querySelector('[data-box="title"]'); if (el) { el.value = t; el.focus(); } },
-    }, t))),
     (hintEl = h('div', { class: 'repeat-hint', style: 'display:none' })),
     photoStrip(draft, render),
     h('datalist', { id: 'u-titles' }, titles.map((t) => h('option', { value: t }))),
