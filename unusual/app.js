@@ -214,7 +214,7 @@ async function copyText(text) {
   toast('Copied. Paste it in WhatsApp or a message.');
 }
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 /** "07-09-2026 (MONDAY)", the way a day is written on a report. */
 const officialDay = (key) => { const [y, m, d] = key.split('-').map(Number); return `${L.fmtDay(key)} (${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`; };
 /** "MONDAY, 12-10-2026 | 14:35 HRS", the clock in the header. */
@@ -457,9 +457,9 @@ function card(u, showTag) {
         showTag && h('span', { class: 'tag' }, TYPES[kind].name),
         h('strong', null, u.title || '(no heading)'),
         h('div', { class: 'chips' },
-          chip('Location', u.location), chip('Train', u.trainNo), chip('Loco', u.locoNo), chip('Load', u.load),
-          chip('Wagon', u.wagonNo, true), chip('BPC', u.bpcNo, true))),
-      u.det && h('span', { class: 'det' }, h('small', null, 'Det'), u.det)),
+          chip('LOCATION', u.location), chip('TRAIN', u.trainNo), chip('LOCO', u.locoNo), chip('LOAD', u.load),
+          chip('WAGON', u.wagonNo, true), chip('BPC', u.bpcNo, true))),
+      u.det && h('span', { class: 'det' }, h('small', null, 'DET'), u.det)),
     u.reason && h('p', { class: 'ucard-reason' }, u.reason),
     u.rep && h('p', { class: 'ucard-rep' }, h('b', null, 'REPERCUSSIONS '), u.rep),
     repeatNote(u),
@@ -606,10 +606,10 @@ function blockCard(u) {
       h('div', { class: 'utitle' },
         h('strong', null, k.title || 'BLOCK'),
         h('div', { class: 'chips' },
-          chip('Block', b.from || b.to ? `${b.from || '--:--'} to ${b.to || '--:--'}` : ''),
-          chip('Cleared', b.cleared),
-          chip('Burst', k.burst === null ? '' : (k.burst > 0 ? `${k.burst} MINS` : 'NIL'), k.burst > 0),
-          chip('Trains', k.rows.length ? String(k.rows.length) : '')))),
+          chip('BLOCK', b.from || b.to ? `${b.from || '--:--'} to ${b.to || '--:--'}` : ''),
+          chip('CLEARED', b.cleared),
+          chip('BURST', k.burst === null ? '' : (k.burst > 0 ? `${k.burst} MINS` : 'NIL'), k.burst > 0),
+          chip('TRAINS', k.rows.length ? String(k.rows.length) : '')))),
     k.rows.length > 0 && h('ol', { class: 'brows' }, k.rows.map((r) => h('li', null,
       h('b', null, `${String(r.tr || 'TRAIN').toUpperCase()}${r.at ? ` at ${String(r.at).toUpperCase()}` : ''}`),
       h('span', null, r.det ? `${r.det.mins} MINS${r.det.still ? ' (not departed)' : ''}` : '')))),
@@ -1095,8 +1095,8 @@ function stallingCard(u) {
       h('div', { class: 'utitle' },
         h('strong', null, reportTitle(s)),
         h('div', { class: 'chips' },
-          chip('Section', s.section), chip('Km', s.km), chip('Loco', s.locoNo), chip('Load', s.load), chip('Cause', s.cause, true))),
-      u.det && h('span', { class: 'det' }, h('small', null, 'Det'), u.det)),
+          chip('SECTION', s.section), chip('KM', s.km), chip('LOCO', s.locoNo), chip('LOAD', s.load), chip('CAUSE', s.cause, true))),
+      u.det && h('span', { class: 'det' }, h('small', null, 'DET'), u.det)),
     detentionText(s) && h('p', { class: 'ucard-rep' }, detentionText(s)),
     h('div', { class: 'ucard-actions' },
       h('button', { class: 'link', onclick: () => openStallingReport(u) }, 'Open report'),
@@ -1388,7 +1388,7 @@ function render() {
         h('img', { class: 'edge edge-round', src: '../icons/logo.png', alt: 'Indian Railways' }),
         h('div', { class: 'top-center' },
           h('h1', null, 'SCR UNUSALS'),
-          h('span', { class: 'brand-sub' }, 'South Central Railway'),
+          h('span', { class: 'brand-sub' }, 'SOUTH CENTRAL RAILWAY'),
           h('p', { class: 'clock', id: 'clock' }, officialNow()),
           h('p', { class: 'count-line' }, `${rows().length} unusual reports on record`),
           h('p', { class: 'top-meta' }, h('button', {

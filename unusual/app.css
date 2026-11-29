@@ -486,11 +486,3 @@ html.embed .top .top-meta { margin-top: 4px; }
 .pic-holder:focus { outline: 0; border-color: var(--navy); box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 22%, transparent); }
 .pic-holder .nothing { color: var(--soft); font-size: 14px; }
 .pic-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* the writing of the app is in letter case (Each Word With A Capital), not in all capitals */
-.section-title, .list-head, .o-tile small, table.cells th, .ncell, .rephead, .ucard .tag, .card-box h2, .rep-title, .rep-head, .hd,
-.chip small, .udate span, .tabs button, .field > span, .ncell > span, .newhead h2, .dlg-head, .saved-title, th {
-  text-transform: capitalize !important;
-  letter-spacing: 0.2px !important;
-}
-.saved-title small { text-transform: none !important; }
