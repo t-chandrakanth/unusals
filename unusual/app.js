@@ -1404,7 +1404,7 @@ function render() {
           h('h1', null, 'SCR UNUSALS'),
           h('span', { class: 'brand-sub' }, 'SOUTH CENTRAL RAILWAY'),
           h('p', { class: 'clock', id: 'clock' }, officialNow()),
-          h('p', { class: 'count-line' }, `${rows().length} unusual reports on record`),
+          h('p', { class: 'count-line' }, `Location : SC   Reports on record : ${rows().length}`),
           h('p', { class: 'top-meta' }, h('button', {
             class: `sync ${status.phase}`, id: 'sync-status', title: SHARED ? 'Tap to sync now' : '',
             onclick: () => { if (sync) sync.syncNow(); },
