@@ -690,3 +690,26 @@ table.rtable th:nth-child(4), table.rtable th:nth-child(3) { white-space: nowrap
 
 /* what is written gets a capital at the start of each sentence as it is typed (js/uppercase.js); the rest is as typed */
 input::placeholder, textarea::placeholder { text-transform: none; }
+
+/* ---- DPWCS: left menu of report groups (wide screens); phones keep the tabs ---- */
+
+.menu { display: none; }
+@media (min-width: 900px) {
+  .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1400px; margin: 0 auto; align-items: start; }
+  .shell .content { min-width: 0; }
+  .shell .tabs { display: none; }
+  .shell main { max-width: none; }
+  .menu { display: block; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; margin: 14px 0 14px 16px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: 14px; }
+  .menu section + section { border-top: 1px solid var(--line); }
+  .menu-group { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; background: var(--navy-2); color: #fff; font-weight: 700; font-size: 13px; text-align: left; cursor: pointer; }
+  .menu section:first-child .menu-group { border-radius: var(--radius) var(--radius) 0 0; }
+  .menu-sign { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border: 1px solid #c5d2e3; border-radius: 3px; font-size: 13px; line-height: 1; }
+  .menu ol { list-style: none; margin: 0; padding: 4px 0 6px; counter-reset: item; }
+  .menu li { counter-increment: item; }
+  .menu li button { display: block; width: 100%; padding: 7px 12px 7px 36px; border: 0; border-left: 4px solid transparent; background: none; color: #1a5fb4; text-align: left; cursor: pointer; position: relative; }
+  .menu li button::before { content: counter(item) "."; position: absolute; left: 12px; color: var(--soft); }
+  .menu li button:hover { background: var(--bg); text-decoration: underline; }
+  .menu li button.on { border-left-color: var(--amber); background: var(--bg); color: var(--ink); font-weight: 700; }
+}
+@media print { .menu { display: none !important; } }
+@media (prefers-color-scheme: dark) { .menu li button { color: #8ab8ff; } .menu li button.on { color: var(--ink); } }

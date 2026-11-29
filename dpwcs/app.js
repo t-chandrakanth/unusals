@@ -1471,6 +1471,36 @@ function viewSignIn() {
 const TABS = [['locos', 'Locos'], ['report', 'Report'], ['unusuals', 'Unusuals'], ['history', 'History']];
 const VIEWS = { locos: viewLocos, report: viewReport, unusuals: viewUnusuals, history: viewHistory };
 
+// Left menu, laid out like the ICMS report list: groups that fold, numbered items.
+// Each item opens one of the screens above (and, for History, one of its two modes).
+const MENU = [
+  { title: 'Group A - Loco position', items: [
+    { text: 'All locos (update position)', view: 'locos' },
+  ] },
+  { title: 'Group B - Reports', items: [
+    { text: 'Position report (share)', view: 'report' },
+    { text: 'Day-wise position, all locos', view: 'history', mode: 'date' },
+    { text: 'Day-wise summary, one loco', view: 'history', mode: 'loco' },
+  ] },
+  { title: 'Group C - Unusuals', items: [
+    { text: 'DPWCS loco failures', view: 'unusuals' },
+  ] },
+];
+const menuClosed = new Set();
+
+function sideMenu() {
+  const open = (item) => { sel = null; ui.view = item.view; if (item.mode) ui.histMode = item.mode; render(); window.scrollTo(0, 0); };
+  const current = (item) => ui.view === item.view && (!item.mode || ui.histMode === item.mode);
+  return h('aside', { class: 'menu', 'aria-label': 'Reports' },
+    MENU.map((g) => h('section', { class: menuClosed.has(g.title) ? 'closed' : '' },
+      h('button', {
+        class: 'menu-group', 'aria-expanded': String(!menuClosed.has(g.title)),
+        onclick: () => { if (menuClosed.has(g.title)) menuClosed.delete(g.title); else menuClosed.add(g.title); render(); },
+      }, h('span', { class: 'menu-sign' }, menuClosed.has(g.title) ? '+' : '\u2212'), g.title),
+      !menuClosed.has(g.title) && h('ol', null, g.items.map((item) => h('li', null,
+        h('button', { class: current(item) ? 'on' : '', onclick: () => open(item) }, item.text)))))));
+}
+
 // ---------- install as an app ----------
 // Chrome and Edge (Windows and Android) can install this page as an app with
 // its own window and icon. They hand us the install prompt when it is
@@ -1601,11 +1631,14 @@ function render() {
   redrawing = true;
   document.getElementById('app').replaceChildren(
     header,
-    h('nav', { class: 'tabs' }, TABS.map(([id, text]) => h('button', {
-      class: ui.view === id ? 'on' : '',
-      onclick: () => { sel = null; ui.view = id; render(); window.scrollTo(0, 0); },
-    }, text))),
-    h('main', null, VIEWS[ui.view]()));
+    h('div', { class: 'shell' },
+      sideMenu(),
+      h('div', { class: 'content' },
+        h('nav', { class: 'tabs' }, TABS.map(([id, text]) => h('button', {
+          class: ui.view === id ? 'on' : '',
+          onclick: () => { sel = null; ui.view = id; render(); window.scrollTo(0, 0); },
+        }, text))),
+        h('main', null, VIEWS[ui.view]()))));
   redrawing = false;
   paintSel();
   if (keepWriting) {
