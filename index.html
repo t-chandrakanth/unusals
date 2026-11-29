@@ -19,6 +19,9 @@
   /* the bar with the two apps */
   .bar { flex: none; display: flex; align-items: stretch; background: var(--navy); color: #fff; padding-top: env(safe-area-inset-top); }
   .brand { display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; }
+  .brand { border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+  .brand:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .apps button[hidden] { display: none; }
   .brand img { width: 30px; height: 30px; border-radius: 8px; background: #fff; padding: 1px; }
   .brand small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; color: #c5d2e3; }
   .apps { flex: 1; display: flex; }
@@ -55,7 +58,8 @@
   @media (max-width: 640px) {
     .bar { order: 2; padding-top: 0; padding-bottom: env(safe-area-inset-bottom); }
     .stage { order: 1; }
-    .brand { display: none; }
+    .brand { padding: 6px 8px; }
+    .brand > div { display: none; }
     .apps button { border-bottom: 0; border-top: 4px solid transparent; padding: 14px 4px; font-size: 16px; }
     .apps button.on { border-top-color: var(--amber); }
     .tools { padding: 0 6px; }
@@ -65,9 +69,9 @@
 </head>
 <body>
 <div class="bar">
-  <div class="brand"><img src="icons/logo.png" alt=""><div><span>SCR TI GOODS</span><small>SOUTH CENTRAL RAILWAY</small></div></div>
+  <button class="brand" id="brand" type="button" title="Open DPWCS LOCO" aria-label="Open DPWCS LOCO"><img src="icons/logo.png" alt=""><div><span>SCR TI GOODS</span><small>SOUTH CENTRAL RAILWAY</small></div></button>
   <div class="apps" role="tablist" aria-label="Apps">
-    <button id="tab-dpwcs" role="tab" data-app="dpwcs" aria-controls="f-dpwcs">DPWCS LOCO</button>
+    <button id="tab-dpwcs" role="tab" data-app="dpwcs" aria-controls="f-dpwcs" hidden>DPWCS LOCO</button>
     <button id="tab-unusual" role="tab" data-app="unusual" aria-controls="f-unusual">SCR UNUSALS</button>
   </div>
   <div class="tools">
@@ -80,7 +84,7 @@
 <dialog id="help-dlg" aria-label="How to use">
   <div class="help">
     <h2>How to use</h2>
-    <p>Two parts, two buttons: <b>DPWCS LOCO</b> and <b>SCR UNUSALS</b>. The text size buttons <b>A−</b> and <b>A+</b> make everything smaller or bigger.</p>
+    <p>The app opens on <b>SCR UNUSALS</b>. To open <b>DPWCS LOCO</b>, press the Indian Railways logo (SCR TI GOODS) in the bar; press <b>SCR UNUSALS</b> to come back. The text size buttons <b>A−</b> and <b>A+</b> make everything smaller or bigger.</p>
     <h3>Writing a report</h3>
     <ul>
       <li>Open <b>SCR UNUSALS</b> and the tab you need (Loco failures, Stalling, C&amp;W failures, Block detention).</li>
@@ -114,7 +118,7 @@
   var APPS = ['dpwcs', 'unusual'];
 
   function show(app, remember) {
-    if (APPS.indexOf(app) < 0) app = 'dpwcs';
+    if (APPS.indexOf(app) < 0) app = 'unusual';
     APPS.forEach(function (name) {
       var frame = document.getElementById('f-' + name);
       var on = name === app;
@@ -125,20 +129,21 @@
       tab.className = on ? 'on' : '';
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    // DPWCS LOCO has no tab of its own until it is opened from the logo
+    document.getElementById('tab-dpwcs').hidden = app !== 'dpwcs';
     document.title = app === 'unusual' ? 'SCR UNUSALS' : 'DPWCS LOCO';
-    if (remember) {
-      try { localStorage.setItem(KEY, app); } catch (e) { /* private mode */ }
-      if (location.hash !== '#' + app) history.replaceState(null, '', '#' + app);
-    }
+    if (remember && location.hash !== '#' + app) history.replaceState(null, '', app === 'dpwcs' ? '#dpwcs' : location.pathname + location.search);
   }
 
   APPS.forEach(function (name) {
     document.getElementById('tab-' + name).addEventListener('click', function () { show(name, true); });
   });
+  document.getElementById('brand').addEventListener('click', function () { show('dpwcs', true); });
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), false); });
 
   var first = location.hash.slice(1);
-  if (APPS.indexOf(first) < 0) { try { first = localStorage.getItem(KEY); } catch (e) { first = ''; } }
+  // the app always opens on SCR UNUSALS; DPWCS LOCO only from its own link (#dpwcs) or the logo
+  if (first !== 'dpwcs') first = 'unusual';
   // on a phone a saved text size is dropped before the parts load: they fit the screen as they are
   if (Math.min(screen.width, innerWidth) < 600) { try { localStorage.removeItem('scr-text-zoom'); } catch (e) { /* private mode */ } }
   show(first, false);
