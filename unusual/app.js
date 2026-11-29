@@ -13,7 +13,7 @@ import { blankBlock, blankRow, computeBlock, blockMessage, blockTitle, rowDetent
 import { buildPdf, buildPdfPages } from '../js/pdf.js';
 import { drawReport } from '../js/unusalcanvas.js';
 import { searchReports } from '../js/search.js';
-import { capitaliseUnusual } from '../js/capitalise.js';
+import { capitaliseUnusual, textsOf } from '../js/capitalise.js';
 import { learnCodes } from '../js/lettercase.js';
 import { photosOf, reportFile } from '../js/unusalreport.js';
 import { eventsEditor } from '../js/events.js';
@@ -132,7 +132,7 @@ function save(unusual) {
 }
 
 /**
- * The reports saved before are put in the same sentence style as what is typed now (js/uppercase.js). A report is
+ * The reports saved before are put in letter case (js/capitalise.js): all-capitals words in small letters, codes kept. A report is
  * saved again only when it changes, so this is done once for each, on every device that sees it. Each keeps its place
  * in its day: it is saved a moment after the time it had.
  */
@@ -140,6 +140,12 @@ function capitaliseSaved() {
   const changes = state.unusuals.map((u) => [u, capitaliseUnusual(u)]).filter(([, c]) => c)
     .sort((a, b) => String(a[0].updatedAt || '').localeCompare(String(b[0].updatedAt || '')));
   if (!changes.length) return false;
+  // the text as it was is kept on this device first, so the change can be undone
+  try {
+    const kept = JSON.parse(localStorage.getItem('scr-before-letter-case') || '{}');
+    for (const [u] of changes) if (!kept[u.id]) kept[u.id] = textsOf(u);
+    localStorage.setItem('scr-before-letter-case', JSON.stringify(kept));
+  } catch { /* no room to keep it: the change is still made */ }
   let next = state;
   for (const [u, c] of changes) {
     const at = Date.parse(u.updatedAt);
@@ -1375,8 +1381,8 @@ function showSearch() {
 /** The codes the reports use (trains, locos, places, wagons) stay in capitals when the writing is put in letter case. */
 function refreshCodes() {
   learnCodes([
-    ...state.unusuals.flatMap((u) => [u.trainNo, u.locoNo, u.location, u.wagonNo, u.bpcNo, u.load]),
-    ...state.locos.flatMap((l) => [l.trainNo, l.location, l.locoNo, l.working]),
+    ...state.unusuals.flatMap((u) => [u.trainNo, u.locoNo, u.location, u.bpcNo]),
+    ...state.locos.flatMap((l) => [l.trainNo, l.location, l.locoNo]),
   ]);
 }
 
