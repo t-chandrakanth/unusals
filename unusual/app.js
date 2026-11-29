@@ -16,7 +16,7 @@ import { searchReports } from '../js/search.js';
 import { capitaliseUnusual, textsOf } from '../js/capitalise.js';
 import { learnCodes } from '../js/lettercase.js';
 import { photosOf, reportFile } from '../js/unusalreport.js';
-import { eventsEditor } from '../js/events.js';
+import { eventsEditor, clockBox } from '../js/events.js';
 import { repEditor } from '../js/repercussions.js';
 import { blankStalling, readStalling, detShort, whatsappText, reportTitle, detentionText, hasContent, remarksText, markPosition } from '../js/stalling.js';
 import { drawStalling } from '../js/stallingcanvas.js';
@@ -1156,6 +1156,7 @@ function openStallingForm(existing, from, inline) {
   };
   const bare = (get, set, label, placeholder, type = 'text') => {
     const el = h('input', { type, value: get(), placeholder, 'aria-label': label, autocomplete: 'off' });
+    if (label === 'Time') clockBox(el); // the time boxes of the events and the plan
     el.addEventListener('input', (e) => { set(e.target.value); refresh(); });
     return el;
   };

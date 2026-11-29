@@ -30,3 +30,18 @@ test('text survives a round trip', () => {
   const text = '19:06 Loco stalled at km 478/01\n19:06–19:27 Backed up\nRelief loco asked\n20:46 Relief loco arrived';
   assert.equal(formatEvents(parseEvents(text)), text);
 });
+
+test('numbers typed in a time box become a clock as they are typed', async () => {
+  const { autoClock } = await import('../js/events.js');
+  const typed = (s) => { let v = ''; for (const c of s) v = autoClock(v + c); return v; };
+  assert.equal(typed('1906'), '19:06');
+  assert.equal(typed('0906'), '09:06');
+  assert.equal(typed('906'), '9:06');
+  assert.equal(autoClock('19'), '19:');
+  assert.equal(autoClock('19', true), '19', 'backspace does not put the colon back');
+  assert.equal(autoClock('19:'), '19:');
+  assert.equal(autoClock('1'), '1');
+  assert.equal(autoClock('19:06-19:30'), '19:06-19:30', 'a range is left as typed');
+  assert.equal(autoClock('19:06 HRS'), '19:06 HRS');
+  assert.equal(autoClock(''), '');
+});

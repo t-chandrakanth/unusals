@@ -6,6 +6,7 @@
 
 import { gap } from './block.js';
 import { insertButton } from './lines.js';
+import { clockBox } from './events.js';
 
 const CLOCK = '(\\d{1,2}[:.]\\d{2})';
 const ARR = new RegExp(`\\bARR(?:IVED|IVAL)?\\b[\\s:.\\-]*${CLOCK}`, 'i');
@@ -87,8 +88,9 @@ export function repEditor(h, text, onChange, { min = 3, asOn = '', onAsOn = () =
   const hints = [];
   const draw = (focusRow) => {
     hints.length = 0;
-    const input = (cls, ph, label, value, onInput) => {
+    const input = (cls, ph, label, value, onInput, clock = false) => {
       const el = h('input', { type: 'text', class: cls, placeholder: ph, 'aria-label': label, autocomplete: 'off', autocapitalize: 'characters', value });
+      if (clock) clockBox(el); // ARR and DEP: --:-- while empty, numbers become a time
       el.addEventListener('input', () => onInput(el.value));
       return el;
     };
@@ -109,8 +111,8 @@ export function repEditor(h, text, onChange, { min = 3, asOn = '', onAsOn = () =
         });
         return h('div', { class: 'reprow' }, h('b', { class: 'rpn' }, String(i + 1)), tr,
           input('rps', 'STATION', `Station of train ${i + 1}`, r.st, (v) => { r.st = v; emit(); }),
-          input('rpa', 'ARR 15:30', `Arrival of train ${i + 1}`, r.arr, (v) => { r.arr = v; refreshHint(); emit(); }),
-          input('rpe', 'DEP 16:00', `Departure of train ${i + 1}`, r.dep, (v) => { r.dep = v; refreshHint(); emit(); }),
+          input('rpa', 'ARR 15:30', `Arrival of train ${i + 1}`, r.arr, (v) => { r.arr = v; refreshHint(); emit(); }, true),
+          input('rpe', 'DEP 16:00', `Departure of train ${i + 1}`, r.dep, (v) => { r.dep = v; refreshHint(); emit(); }, true),
           det,
           insertButton(h, `Add a train below train ${i + 1}`, () => { rows.splice(i + 1, 0, { tr: '', st: '', arr: '', dep: '', det: '' }); draw(i + 1); }),
           h('button', {

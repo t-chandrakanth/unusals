@@ -573,3 +573,6 @@ dialog { border-radius: 6px; border: 2px solid #8aa4cf; background: #fff; color:
    The search box and the paste box keep their instructions. */
 #app input::placeholder, #app textarea::placeholder, dialog input::placeholder, dialog textarea::placeholder { color: transparent; opacity: 0; }
 #app .gsearch::placeholder, textarea[placeholder^="Or paste"]::placeholder { color: var(--soft); opacity: 1; }
+
+/* the time boxes of the sequence of events and the plan of action show --:-- like a time box */
+#app .evt::placeholder, dialog .evt::placeholder, #app .clk::placeholder, dialog .clk::placeholder { color: var(--soft); opacity: 0.8; }
